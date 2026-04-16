@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOX DELI - Digital Menu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Poppins:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #abe0e4;
+      --card-color: #ffffff;
+      --text-color: #1a1a2e;
+      --accent-color: #e85d04;
+      --secondary-color: #16697a;
+      --logo-bg-color: #8B5CF6;
+    }
+    * { box-sizing: border-box; }
+    html, body { 
+      height: 100%; 
+      margin: 0; 
+      padding: 0;
+      background-color: var(--bg-color);
+    }
+    .app-wrapper {
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-color);
+    }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Poppins', sans-serif; }
+    
+    .category-btn {
+      transition: all 0.3s ease;
+    }
+    .category-btn.active {
+      background-color: var(--accent-color);
+      color: white;
+      transform: scale(1.05);
+    }
+    .category-btn:not(.active):hover {
+      background-color: var(--secondary-color);
+      color: white;
+    }
+    
+    .menu-card {
+      transition: all 0.3s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+    
+    .cart-badge {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .allergen-tag {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    
+    .modal-overlay {
+      backdrop-filter: blur(4px);
+    }
+    
+    .quantity-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .quantity-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .slide-up {
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--secondary-color); border-radius: 3px; }
+
+    .option-required {
+      border: 2px solid #ef4444 !important;
+    }
+
+    /* Mobile Modal Fixes */
+    #item-modal, #cart-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    #item-modal.visible, #cart-modal.visible {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+
+    .modal-content-wrapper {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-end;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .modal-dialog {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-height: 90%;
+      overflow: hidden;
+      pointer-events: auto;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @media (min-width: 768px) {
+      .modal-dialog {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: auto;
+        max-width: 32rem;
+        max-height: 90%;
+        border-radius: 1rem;
+      }
+
+      .modal-content-wrapper {
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .modal-header {
+      flex-shrink: 0;
+      padding: 1.5rem;
+      border-bottom: 1px solid #f3f4f6;
+      background: white;
+      position: relative;
+      z-index: 10;
+    }
+
+    .modal-footer {
+      flex-shrink: 0;
+      padding: 1rem;
+      border-top: 1px solid #f3f4f6;
+      background: #f9fafb;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body">
+  <div class="app-wrapper overflow-auto" id="app"><!-- Header -->
+   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-lg" id="logo-bg"><span class="text-white text-xl">🦊</span>
+       </div>
+       <div>
+        <h1 id="restaurant-name" class="font-display font-bold text-xl md:text-2xl text-gray-800">FOX DELI</h1>
+        <p id="welcome-text" class="text-xs text-gray-500">Digital Menu &amp; Ordering</p>
+       </div>
+      </div><button onclick="openCart()" class="relative p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg transition-all hover:scale-105">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m0 0h8m-8 0a1.5 1.5 0 103 0m5 0a1.5 1.5 0 103 0" />
+       </svg><span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center hidden">0</span> </button>
+     </div>
+    </div>
+   </header><!-- Category Navigation -->
+   <nav class="sticky top-[72px] z-30 bg-white/90 backdrop-blur-sm shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+     <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" id="category-nav"><button onclick="filterCategory('all')" class="category-btn active flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🍽️ <span class="translate-all">Semua Menu</span> </button> <button onclick="filterCategory('heavy')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🍛 <span class="translate-all">Heavy Meal</span> </button> <button onclick="filterCategory('snack')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🍿 <span class="translate-all">Snack</span> </button> <button onclick="filterCategory('pastry')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🥐 <span class="translate-all">Pastry</span> </button> <button onclick="filterCategory('dessert')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🍰 <span class="translate-all">Dessert</span> </button> <button onclick="filterCategory('beverage')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> ☕ <span class="translate-all">Beverage</span> </button> <button onclick="filterCategory('softdrink')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> 🥤 <span class="translate-all">Soft Drink</span> </button> <button onclick="filterCategory('addon')" class="category-btn flex-shrink-0 px-4 py-2 rounded-full bg-gray-100 text-gray-700 font-medium text-sm whitespace-nowrap"> ➕ <span class="translate-all">Adds On</span> </button>
+     </div>
+    </div>
+   </nav><!-- Allergen Legend -->
+   <div class="max-w-6xl mx-auto px-4 py-3">
+    <div class="bg-white/80 rounded-xl p-3 shadow-sm">
+     <p class="text-xs font-medium text-gray-600 mb-2">⚠️ <span class="translate-all">Informasi Alergen</span>:</p>
+     <div class="flex flex-wrap gap-2"><span class="allergen-tag">🥜 <span class="translate-allergen" data-allergen="peanuts">Kacang</span></span> <span class="allergen-tag">🦐 <span class="translate-allergen" data-allergen="seafood">Seafood</span></span> <span class="allergen-tag">🥛 <span class="translate-allergen" data-allergen="dairy">Dairy</span></span> <span class="allergen-tag">🌾 <span class="translate-allergen" data-allergen="gluten">Gluten</span></span> <span class="allergen-tag">🥚 <span class="translate-allergen" data-allergen="eggs">Telur</span></span> <span class="allergen-tag">🌰 <span class="translate-allergen" data-allergen="tree_nuts">Tree Nuts</span></span>
+     </div>
+    </div>
+   </div><!-- Menu Grid -->
+   <main class="max-w-6xl mx-auto px-4 py-4">
+    <div id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"><!-- Menu items will be rendered here -->
+    </div>
+   </main><!-- Item Detail Modal -->
+   <div id="item-modal" class="fixed inset-0 z-50">
+    <div class="modal-overlay absolute inset-0 bg-black/50" onclick="closeItemModal()" style="cursor: pointer;"></div>
+    <div class="modal-content-wrapper">
+     <div class="modal-dialog">
+      <div id="modal-content" class="modal-scroll"><!-- Modal content rendered dynamically -->
+      </div>
+     </div>
+    </div>
+   </div><!-- Cart Modal -->
+   <div id="cart-modal" class="fixed inset-0 z-50">
+    <div class="modal-overlay absolute inset-0 bg-black/50" onclick="closeCart()" style="cursor: pointer;"></div>
+    <div class="modal-content-wrapper">
+     <div class="modal-dialog">
+      <div class="modal-header">
+       <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl">🛒 <span class="translate-all">Keranjang Pesanan</span></h2><button onclick="closeCart()" class="p-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+         </svg></button>
+       </div>
+      </div>
+      <div id="cart-items" class="modal-scroll"><!-- Cart items rendered dynamically -->
+      </div><!-- Location Selection -->
+      <div class="modal-footer">
+       <div class="p-4 bg-white"><label class="block text-sm font-medium text-gray-700 mb-2">📍 <span class="translate-all">Lokasi Anda</span> (<span class="translate-all">Wajib Diisi</span>)</label>
+        <div class="grid grid-cols-2 gap-3"><label class="relative"> <input type="radio" name="location" value="fox_deli" class="peer sr-only" onchange="updateLocation(this.value)">
+          <div class="p-3 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-orange-500 peer-checked:bg-orange-50 hover:border-gray-300">
+           <div class="text-center"><span class="text-2xl">🍽️</span>
+            <p class="text-sm font-medium mt-1"><span class="translate-all">Meja Fox Deli</span></p>
+           </div>
+          </div></label> <label class="relative"> <input type="radio" name="location" value="room_service" class="peer sr-only" onchange="updateLocation(this.value)">
+          <div class="p-3 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-orange-500 peer-checked:bg-orange-50 hover:border-gray-300">
+           <div class="text-center"><span class="text-2xl">🛏️</span>
+            <p class="text-sm font-medium mt-1"><span class="translate-all">Room Service</span></p>
+           </div>
+          </div></label>
+        </div>
+        <div id="room-number-container" class="mt-3 hidden"><input type="text" id="room-number" placeholder="Nomor Kamar (contoh: 101)" class="w-full p-3 border-2 rounded-xl focus:border-orange-500 focus:outline-none" oninput="updateRoomNumber(this.value)" data-placeholder-key="room-placeholder">
+        </div>
+        <div id="table-number-container" class="mt-3 hidden"><input type="text" id="table-number" placeholder="Nomor Meja (contoh: A5)" class="w-full p-3 border-2 rounded-xl focus:border-orange-500 focus:outline-none" oninput="updateTableNumber(this.value)" data-placeholder-key="table-placeholder">
+        </div>
+       </div>
+       <div class="p-4 border-t bg-white">
+        <div class="flex justify-between items-center mb-4"><span class="font-medium text-gray-600"><span class="translate-all">Total Pesanan</span></span> <span id="cart-total" class="font-bold text-2xl text-orange-600">Rp 0</span>
+        </div><button id="checkout-btn" onclick="checkout()" disabled class="w-full py-4 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg">
+         <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+         </svg><span class="translate-all">Pesan via WhatsApp</span> </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 fade-in">
+     <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+     </svg><span id="toast-message">Item ditambahkan ke keranjang</span>
+    </div>
+   </div><!-- Footer -->
+   <footer class="bg-white/80 mt-8 py-6">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+     <p class="text-gray-600 text-sm">© 2024 FOX DELI. <span class="translate-all">All rights reserved</span>.</p>
+     <p class="text-gray-500 text-xs mt-1"><span class="translate-all">Untuk informasi alergi lebih lanjut, silakan tanyakan kepada staff kami.</span></p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Translation dictionary
+    const translations = {
+      en: {
+        'Semua Menu': 'All Menu',
+        'Heavy Meal': 'Heavy Meal',
+        'Snack': 'Snack',
+        'Pastry': 'Pastry',
+        'Dessert': 'Dessert',
+        'Beverage': 'Beverage',
+        'Soft Drink': 'Soft Drink',
+        'Adds On': 'Add On',
+        'Informasi Alergen': 'Allergen Information',
+        'Keranjang Pesanan': 'Order Cart',
+        'Lokasi Anda': 'Your Location',
+        'Wajib Diisi': 'Required',
+        'Meja Fox Deli': 'Fox Deli Table',
+        'Room Service': 'Room Service',
+        'Total Pesanan': 'Total Order',
+        'Pesan via WhatsApp': 'Order via WhatsApp',
+        'All rights reserved': 'All rights reserved',
+        'Untuk informasi alergi lebih lanjut, silakan tanyakan kepada staff kami.': 'For more allergen information, please ask our staff.',
+        'Kacang': 'Peanuts',
+        'Seafood': 'Seafood',
+        'Dairy': 'Dairy',
+        'Gluten': 'Gluten',
+        'Telur': 'Eggs',
+        'Tree Nuts': 'Tree Nuts',
+        'Hot': 'Hot',
+        'Iced': 'Iced',
+        'Tingkat Gula': 'Sugar Level',
+        'No Sugar': 'No Sugar',
+        'Less': 'Less Sugar',
+        'Normal': 'Normal Sugar',
+        'Extra': 'Extra Sugar',
+        'Extra Shoot Espresso': 'Extra Espresso Shot',
+        'Tambahan shot espresso': 'Additional espresso shot',
+        'Extra Nasi Putih': 'Extra White Rice',
+        'Tambahan nasi putih': 'Additional white rice',
+        'Pilih Suhu': 'Select Temperature',
+        'Keranjang masih kosong': 'Cart is empty',
+        'Pilih menu favorit Anda': 'Choose your favorite menu',
+        'Nomor Kamar (contoh: 101)': 'Room Number (e.g.: 101)',
+        'Nomor Meja (contoh: A5)': 'Table Number (e.g.: A5)',
+        'Pesanan': 'Order',
+        'Lokasi': 'Location',
+        'Waktu': 'Time',
+        'Detail Pesanan': 'Order Details',
+        'Terima kasih telah memesan di FOX DELI!': 'Thank you for ordering at FOX DELI!',
+        'ditambahkan ke keranjang': 'added to cart',
+        'Gula': 'Sugar',
+        'Subtotal': 'Subtotal',
+        'TOTAL': 'TOTAL',
+        'Tambah ke Keranjang': 'Add to Cart',
+        'Pilih opsi yang diperlukan': 'Please select required options'
+      },
+      ja: {
+        'Semua Menu': 'すべてのメニュー',
+        'Heavy Meal': 'ボリュームミール',
+        'Snack': 'スナック',
+        'Pastry': 'ペストリー',
+        'Dessert': 'デザート',
+        'Beverage': '飲料',
+        'Soft Drink': 'ソフトドリンク',
+        'Adds On': 'トッピング',
+        'Informasi Alergen': 'アレルゲン情報',
+        'Keranjang Pesanan': '注文カート',
+        'Lokasi Anda': 'ご来店場所',
+        'Wajib Diisi': '必須',
+        'Meja Fox Deli': 'フォックスデリ テーブル',
+        'Room Service': 'ルームサービス',
+        'Total Pesanan': 'ご注文合計',
+        'Pesan via WhatsApp': 'WhatsApp で注文',
+        'Kacang': 'ピーナッツ',
+        'Seafood': 'シーフード',
+        'Dairy': '乳製品',
+        'Gluten': 'グルテン',
+        'Telur': '卵',
+        'Tree Nuts': 'ナッツ',
+        'Hot': 'ホット',
+        'Iced': 'アイス',
+        'Tingkat Gula': '砂糖レベル',
+        'No Sugar': 'シュガーレス',
+        'Less': '少なめ',
+        'Normal': '通常',
+        'Extra': '多め',
+        'Extra Shoot Espresso': 'エスプレッソ追加',
+        'Extra Nasi Putih': 'ご飯追加'
+      },
+      zh: {
+        'Semua Menu': '全部菜单',
+        'Heavy Meal': '重餐',
+        'Snack': '零食',
+        'Pastry': '糕点',
+        'Dessert': '甜点',
+        'Beverage': '饮料',
+        'Soft Drink': '软饮料',
+        'Adds On': '配菜',
+        'Informasi Alergen': '过敏原信息',
+        'Keranjang Pesanan': '购物车',
+        'Lokasi Anda': '您的位置',
+        'Wajib Diisi': '必填',
+        'Meja Fox Deli': 'Fox Deli 餐桌',
+        'Room Service': '客房服务',
+        'Total Pesanan': '总计',
+        'Pesan via WhatsApp': '通过 WhatsApp 订购',
+        'Hot': '热的',
+        'Iced': '冰的',
+        'Tingkat Gula': '糖度级别',
+        'No Sugar': '无糖',
+        'Less': '少糖',
+        'Normal': '正常糖',
+        'Extra': '多糖'
+      }
+    };
+
+    // Default configuration
+    const defaultConfig = {
+      restaurant_name: 'FOX DELI',
+      whatsapp_number: '6281211992369',
+      welcome_message: 'Digital Menu & Ordering',
+      background_color: '#abe0e4',
+      card_color: '#ffffff',
+      text_color: '#1a1a2e',
+      accent_color: '#e85d04',
+      secondary_color: '#16697a',
+      logo_background_color: '#8B5CF6',
+      font_family: 'Poppins',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let detectedLanguage = 'id';
+
+    // Detect browser language
+    function detectLanguage() {
+      const browserLang = navigator.language || navigator.userLanguage;
+      const langCode = browserLang.split('-')[0];
+      
+      if (langCode === 'en') {
+        detectedLanguage = 'en';
+      } else if (langCode === 'ja') {
+        detectedLanguage = 'ja';
+      } else if (langCode === 'zh') {
+        detectedLanguage = 'zh';
+      } else {
+        detectedLanguage = 'id';
+      }
+    }
+
+    // Translate function
+    function translate(text) {
+      if (detectedLanguage === 'id') return text;
+      return translations[detectedLanguage]?.[text] || text;
+    }
+
+    // Apply translations to page
+    function applyTranslations() {
+      document.querySelectorAll('.translate-all').forEach(el => {
+        const originalText = el.textContent.trim();
+        el.textContent = translate(originalText);
+      });
+
+      document.querySelectorAll('[data-placeholder-key]').forEach(el => {
+        const key = el.getAttribute('data-placeholder-key');
+        if (key === 'room-placeholder') {
+          el.placeholder = translate('Nomor Kamar (contoh: 101)');
+        } else if (key === 'table-placeholder') {
+          el.placeholder = translate('Nomor Meja (contoh: A5)');
+        }
+      });
+
+      document.querySelectorAll('.translate-allergen').forEach(el => {
+        const allergen = el.getAttribute('data-allergen');
+        const allergenTexts = {
+          'peanuts': 'Kacang',
+          'seafood': 'Seafood',
+          'dairy': 'Dairy',
+          'gluten': 'Gluten',
+          'eggs': 'Telur',
+          'tree_nuts': 'Tree Nuts'
+        };
+        el.textContent = translate(allergenTexts[allergen] || el.textContent);
+      });
+    }
+
+    // Menu Data
+    const menuData = [
+      // Heavy Meal
+      { id: 1, name: 'Bebek Betutu', nameEn: 'Balinese Duck Betutu', price: 83000, category: 'heavy', emoji: '🦆', description: 'Bebek khas Bali dengan bumbu rempah pilihan', descriptionEn: 'Authentic Balinese duck with selected spices', allergens: ['🌶️'], hasRiceOption: true },
+      { id: 2, name: 'Nasi Rendang', nameEn: 'Rendang Rice', price: 73000, category: 'heavy', emoji: '🍛', description: 'Rendang daging sapi dengan santan kental', descriptionEn: 'Beef rendang with thick coconut sauce', allergens: ['🥥', '🌶️'], hasRiceOption: true },
+      { id: 3, name: 'Ayam Kungpao', nameEn: 'Kung Pao Chicken', price: 73000, category: 'heavy', emoji: '🍗', description: 'Ayam goreng saus kungpao dengan kacang', descriptionEn: 'Fried chicken with kung pao sauce and peanuts', allergens: ['🥜', '🌶️'], hasRiceOption: true },
+      { id: 4, name: 'Ayam Kari', nameEn: 'Chicken Curry', price: 73000, category: 'heavy', emoji: '🍛', description: 'Ayam dengan kuah kari creamy', descriptionEn: 'Chicken in creamy curry sauce', allergens: ['🥛'], hasRiceOption: true },
+      { id: 5, name: 'Ayam Woku', nameEn: 'Woku Chicken', price: 73000, category: 'heavy', emoji: '🍗', description: 'Ayam bumbu woku khas Manado', descriptionEn: 'Manado style woku chicken', allergens: ['🌶️'], hasRiceOption: true },
+      { id: 6, name: 'Tuna Cabe Ijo', nameEn: 'Green Chili Tuna', price: 73000, category: 'heavy', emoji: '🐟', description: 'Ikan tuna dengan sambal cabe hijau', descriptionEn: 'Tuna with green chili sauce', allergens: ['🦐', '🌶️'], hasRiceOption: true },
+      { id: 7, name: 'Baso Sapi Bihun', nameEn: 'Beef Meatball Noodles', price: 63000, category: 'heavy', emoji: '🍜', description: 'Bakso sapi dengan bihun kuah hangat', descriptionEn: 'Beef meatball with warm noodle soup', allergens: ['🌾'], hasRiceOption: false },
+      { id: 8, name: 'Nasi Soto Ayam', nameEn: 'Chicken Soto Rice', price: 63000, category: 'heavy', emoji: '🍲', description: 'Soto ayam kuah kuning dengan nasi', descriptionEn: 'Yellow chicken soup with rice', allergens: ['🥚'], hasRiceOption: true },
+      { id: 9, name: 'Indomie Telur', nameEn: 'Indomie with Egg', price: 35000, category: 'heavy', emoji: '🍜', description: 'Indomie goreng dengan telur ceplok', descriptionEn: 'Fried noodles with fried egg', allergens: ['🌾', '🥚'], hasRiceOption: false },
+      
+      // Snacks
+      { id: 10, name: 'Cookies by Piece', nameEn: 'Cookies by Piece', price: 22000, category: 'snack', emoji: '🍪', description: 'Cookies homemade per potong', descriptionEn: 'Homemade cookies per piece', allergens: ['🌾', '🥛', '🥚'] },
+      { id: 11, name: 'Cookies by Toples', nameEn: 'Cookies by Jar', price: 88000, category: 'snack', emoji: '🍪', description: 'Cookies homemade 1 toples', descriptionEn: 'Homemade cookies 1 jar', allergens: ['🌾', '🥛', '🥚'] },
+      { id: 12, name: 'Pop Mie Ayam', nameEn: 'Pop Mie Chicken', price: 15000, category: 'snack', emoji: '🍜', description: 'Pop Mie rasa ayam instant', descriptionEn: 'Instant chicken flavored Pop Mie', allergens: ['🌾'] },
+      { id: 13, name: 'Pop Mie Kari Ayam', nameEn: 'Pop Mie Curry Chicken', price: 15000, category: 'snack', emoji: '🍜', description: 'Pop Mie rasa kari ayam', descriptionEn: 'Instant curry chicken Pop Mie', allergens: ['🌾'] },
+      { id: 14, name: 'Pop Mie Soto', nameEn: 'Pop Mie Soto', price: 15000, category: 'snack', emoji: '🍜', description: 'Pop Mie rasa soto', descriptionEn: 'Instant soto flavored Pop Mie', allergens: ['🌾'] },
+      { id: 15, name: 'Jolly Time Bles O Butter', nameEn: 'Jolly Time Butter', price: 40000, category: 'snack', emoji: '🍿', description: 'Popcorn rasa butter premium', descriptionEn: 'Premium butter flavored popcorn', allergens: ['🥛'] },
+      { id: 16, name: 'Jolly Time Fun Mania', nameEn: 'Jolly Time Fun Mania', price: 40000, category: 'snack', emoji: '🍿', description: 'Popcorn colorful fun mania', descriptionEn: 'Colorful fun mania popcorn', allergens: [] },
+      { id: 17, name: 'Jolly Time The Big Cheez', nameEn: 'Jolly Time Big Cheez', price: 40000, category: 'snack', emoji: '🍿', description: 'Popcorn rasa keju premium', descriptionEn: 'Premium cheese flavored popcorn', allergens: ['🥛'] },
+      { id: 18, name: 'Kalpa Wafer Coklat', nameEn: 'Kalpa Chocolate Wafer', price: 30000, category: 'snack', emoji: '🍫', description: 'Wafer coklat crispy', descriptionEn: 'Crispy chocolate wafer', allergens: ['🌾', '🥛'] },
+      { id: 19, name: 'Delfi BAR BAR', nameEn: 'Delfi Bar Bar', price: 30000, category: 'snack', emoji: '🍫', description: 'Coklat bar premium', descriptionEn: 'Premium chocolate bar', allergens: ['🥛', '🌰'] },
+      { id: 20, name: 'Chitato Sapi Panggang', nameEn: 'Chitato Beef Grilled', price: 20000, category: 'snack', emoji: '🥔', description: 'Keripik kentang rasa sapi panggang', descriptionEn: 'Grilled beef flavored chips', allergens: [] },
+      { id: 21, name: 'Chitato Ayam Bumbu', nameEn: 'Chitato Spiced Chicken', price: 20000, category: 'snack', emoji: '🥔', description: 'Keripik kentang rasa ayam bumbu', descriptionEn: 'Spiced chicken flavored chips', allergens: [] },
+      { id: 22, name: 'Chitato Keju', nameEn: 'Chitato Cheese', price: 20000, category: 'snack', emoji: '🥔', description: 'Keripik kentang rasa keju', descriptionEn: 'Cheese flavored chips', allergens: ['🥛'] },
+      { id: 23, name: 'Chitato Sapi Bumbu', nameEn: 'Chitato Spiced Beef', price: 20000, category: 'snack', emoji: '🥔', description: 'Keripik kentang rasa sapi bumbu', descriptionEn: 'Spiced beef flavored chips', allergens: [] },
+      { id: 24, name: 'Chitato Salmon Teriyaki', nameEn: 'Chitato Salmon Teriyaki', price: 20000, category: 'snack', emoji: '🥔', description: 'Keripik kentang rasa salmon teriyaki', descriptionEn: 'Salmon teriyaki flavored chips', allergens: ['🦐'] },
+      { id: 25, name: 'FOX Platter', nameEn: 'Fox Platter', price: 88000, category: 'snack', emoji: '🍽️', description: 'Kombinasi snack pilihan FOX DELI', descriptionEn: 'Fox Deli snack combination', allergens: ['🌾', '🥛'] },
+      { id: 26, name: 'Chicken Wings', nameEn: 'Chicken Wings', price: 48000, category: 'snack', emoji: '🍗', description: 'Sayap ayam goreng crispy dengan saus', descriptionEn: 'Crispy fried chicken wings with sauce', allergens: ['🌾'] },
+      { id: 27, name: 'French Fries', nameEn: 'French Fries', price: 38000, category: 'snack', emoji: '🍟', description: 'Kentang goreng crispy', descriptionEn: 'Crispy fried potatoes', allergens: [] },
+      { id: 28, name: 'Potato Wedges', nameEn: 'Potato Wedges', price: 38000, category: 'snack', emoji: '🥔', description: 'Kentang wedges dengan kulit', descriptionEn: 'Potato wedges with skin', allergens: [] },
+      
+      // Pastry
+      { id: 29, name: 'Almond Croissant', nameEn: 'Almond Croissant', price: 45000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan topping almond', descriptionEn: 'Croissant with almond topping', allergens: ['🌾', '🥛', '🌰'] },
+      { id: 30, name: 'Pistachio Croissant', nameEn: 'Pistachio Croissant', price: 45000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan cream pistachio', descriptionEn: 'Croissant with pistachio cream', allergens: ['🌾', '🥛', '🌰'] },
+      { id: 31, name: 'Cheese Croissant', nameEn: 'Cheese Croissant', price: 43000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan keju leleh', descriptionEn: 'Croissant with melted cheese', allergens: ['🌾', '🥛'] },
+      { id: 32, name: 'Nutella Croissant', nameEn: 'Nutella Croissant', price: 43000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan Nutella', descriptionEn: 'Croissant with Nutella', allergens: ['🌾', '🥛', '🌰'] },
+      { id: 33, name: 'Gourmandise Croissant', nameEn: 'Gourmandise Croissant', price: 43000, category: 'pastry', emoji: '🥐', description: 'Croissant premium special', descriptionEn: 'Premium special croissant', allergens: ['🌾', '🥛'] },
+      { id: 34, name: 'Tuna Croissant', nameEn: 'Tuna Croissant', price: 45000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan isian tuna', descriptionEn: 'Croissant with tuna filling', allergens: ['🌾', '🥛', '🦐'] },
+      { id: 35, name: 'Ham & Cheese Croissant', nameEn: 'Ham & Cheese Croissant', price: 43000, category: 'pastry', emoji: '🥐', description: 'Croissant dengan ham dan keju', descriptionEn: 'Croissant with ham and cheese', allergens: ['🌾', '🥛'] },
+      { id: 36, name: 'Mini Croissant', nameEn: 'Mini Croissant', price: 38000, category: 'pastry', emoji: '🥐', description: 'Croissant ukuran mini (3 pcs)', descriptionEn: 'Mini croissant (3 pcs)', allergens: ['🌾', '🥛'] },
+      { id: 37, name: 'Tuna Panini', nameEn: 'Tuna Panini', price: 43000, category: 'pastry', emoji: '🥪', description: 'Panini panggang isi tuna', descriptionEn: 'Grilled panini with tuna', allergens: ['🌾', '🥛', '🦐'] },
+      { id: 38, name: 'Martabak Panini', nameEn: 'Martabak Panini', price: 43000, category: 'pastry', emoji: '🥪', description: 'Panini dengan isian martabak', descriptionEn: 'Panini with martabak filling', allergens: ['🌾', '🥚'] },
+      
+      // Dessert
+      { id: 39, name: 'Pudding Chocolate', nameEn: 'Chocolate Pudding', price: 28000, category: 'dessert', emoji: '🍮', description: 'Pudding coklat lembut', descriptionEn: 'Soft chocolate pudding', allergens: ['🥛', '🥚'] },
+      { id: 40, name: 'Pudding Oreo', nameEn: 'Oreo Pudding', price: 28000, category: 'dessert', emoji: '🍮', description: 'Pudding dengan topping Oreo', descriptionEn: 'Pudding with Oreo topping', allergens: ['🥛', '🥚', '🌾'] },
+      { id: 41, name: 'Cheese Cake', nameEn: 'Cheese Cake', price: 48000, category: 'dessert', emoji: '🍰', description: 'New York style cheese cake', descriptionEn: 'New York style cheese cake', allergens: ['🥛', '🥚', '🌾'] },
+      { id: 42, name: 'Marmer Slice Cake', nameEn: 'Marble Slice Cake', price: 32000, category: 'dessert', emoji: '🍰', description: 'Cake marmer slice', descriptionEn: 'Marble slice cake', allergens: ['🥛', '🥚', '🌾'] },
+      { id: 43, name: 'Brownies Cake', nameEn: 'Brownies Cake', price: 25000, category: 'dessert', emoji: '🍫', description: 'Brownies coklat fudgy', descriptionEn: 'Fudgy chocolate brownies', allergens: ['🥛', '🥚', '🌾'] },
+      { id: 44, name: 'Cinnamon Roll', nameEn: 'Cinnamon Roll', price: 35000, category: 'dessert', emoji: '🥮', description: 'Roti gulung kayu manis dengan glaze', descriptionEn: 'Cinnamon roll with glaze', allergens: ['🥛', '🥚', '🌾'] },
+      { id: 45, name: 'Fruit Cake', nameEn: 'Fruit Cake', price: 35000, category: 'dessert', emoji: '🍰', description: 'Cake dengan topping buah segar', descriptionEn: 'Cake with fresh fruit topping', allergens: ['🥛', '🥚', '🌾'] },
+      
+      // Beverage
+      { id: 46, name: 'Hot/Iced Americano', nameEn: 'Hot/Iced Americano', price: 30000, category: 'beverage', emoji: '☕', description: 'Espresso dengan air panas/es', descriptionEn: 'Espresso with hot water/ice', allergens: [], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 47, name: 'Espresso', nameEn: 'Espresso', price: 30000, category: 'beverage', emoji: '☕', description: 'Shot espresso murni', descriptionEn: 'Pure espresso shot', allergens: [], isCoffee: true, noSugar: true },
+      { id: 48, name: 'Hot/Iced Keep Palm Latte', nameEn: 'Hot/Iced Keep Palm Latte', price: 35000, category: 'beverage', emoji: '🥥', description: 'Latte dengan gula aren', descriptionEn: 'Latte with palm sugar', allergens: ['🥛'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 49, name: 'Hot/Iced Dear Dairy Latte', nameEn: 'Hot/Iced Dear Dairy Latte', price: 35000, category: 'beverage', emoji: '🥛', description: 'Creamy dairy latte', descriptionEn: 'Creamy dairy latte', allergens: ['🥛'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 50, name: 'Hot/Iced Cappuccino', nameEn: 'Hot/Iced Cappuccino', price: 35000, category: 'beverage', emoji: '☕', description: 'Espresso dengan foam susu', descriptionEn: 'Espresso with milk foam', allergens: ['🥛'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 51, name: 'Hot/Iced Cafe Latte', nameEn: 'Hot/Iced Cafe Latte', price: 35000, category: 'beverage', emoji: '☕', description: 'Espresso dengan susu steamed', descriptionEn: 'Espresso with steamed milk', allergens: ['🥛'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 52, name: 'Hot/Iced Hazelnut Latte', nameEn: 'Hot/Iced Hazelnut Latte', price: 35000, category: 'beverage', emoji: '🌰', description: 'Latte dengan sirup hazelnut', descriptionEn: 'Latte with hazelnut syrup', allergens: ['🥛', '🌰'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 53, name: 'Hot/Iced Vanilla Latte', nameEn: 'Hot/Iced Vanilla Latte', price: 35000, category: 'beverage', emoji: '🍦', description: 'Latte dengan sirup vanilla', descriptionEn: 'Latte with vanilla syrup', allergens: ['🥛'], isCoffee: true, hasTemp: true, hasSugar: true },
+      { id: 54, name: 'Hot/Iced Chocolate', nameEn: 'Hot/Iced Chocolate', price: 35000, category: 'beverage', emoji: '🍫', description: 'Coklat hangat/dingin premium', descriptionEn: 'Premium hot/iced chocolate', allergens: ['🥛'], hasTemp: true, hasSugar: true },
+      { id: 55, name: 'Hot/Iced Choco Hazelnut', nameEn: 'Hot/Iced Choco Hazelnut', price: 35000, category: 'beverage', emoji: '🌰', description: 'Coklat dengan hazelnut', descriptionEn: 'Chocolate with hazelnut', allergens: ['🥛', '🌰'], hasTemp: true, hasSugar: true },
+      { id: 56, name: 'Hot/Iced Catchy Lychee Tea', nameEn: 'Hot/Iced Catchy Lychee Tea', price: 22000, category: 'beverage', emoji: '🍵', description: 'Teh dengan rasa leci segar', descriptionEn: 'Tea with fresh lychee flavor', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 57, name: 'Hot/Iced Peachy Beachy Tea', nameEn: 'Hot/Iced Peachy Beachy Tea', price: 22000, category: 'beverage', emoji: '🍑', description: 'Teh dengan rasa persik', descriptionEn: 'Tea with peach flavor', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 58, name: 'Hot/Iced Classic Lemon Tea', nameEn: 'Hot/Iced Classic Lemon Tea', price: 22000, category: 'beverage', emoji: '🍋', description: 'Teh lemon klasik', descriptionEn: 'Classic lemon tea', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 59, name: 'Hot/Iced Green Tea', nameEn: 'Hot/Iced Green Tea', price: 22000, category: 'beverage', emoji: '🍵', description: 'Teh hijau premium', descriptionEn: 'Premium green tea', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 60, name: 'Hot/Iced English Breakfast Tea', nameEn: 'Hot/Iced English Breakfast Tea', price: 22000, category: 'beverage', emoji: '🫖', description: 'Teh English Breakfast', descriptionEn: 'English Breakfast tea', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 61, name: 'Hot/Iced Blackcurrant Tea', nameEn: 'Hot/Iced Blackcurrant Tea', price: 22000, category: 'beverage', emoji: '🫐', description: 'Teh blackcurrant', descriptionEn: 'Blackcurrant tea', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 62, name: 'Hot/Iced Jasmine Tea', nameEn: 'Hot/Iced Jasmine Tea', price: 22000, category: 'beverage', emoji: '🌸', description: 'Teh melati harum', descriptionEn: 'Fragrant jasmine tea', allergens: [], hasTemp: true, hasSugar: true },
+      { id: 63, name: 'Strawberry Coco Milk', nameEn: 'Strawberry Coco Milk', price: 25000, category: 'beverage', emoji: '🍓', description: 'Susu kelapa dengan strawberry', descriptionEn: 'Coconut milk with strawberry', allergens: ['🥛'] },
+      
+      // Soft Drink
+      { id: 64, name: 'Ron88 Mineral Water', nameEn: 'Ron88 Mineral Water', price: 15000, category: 'softdrink', emoji: '💧', description: 'Air mineral premium', descriptionEn: 'Premium mineral water', allergens: [] },
+      { id: 65, name: 'Olatte Apple', nameEn: 'Olatte Apple', price: 25000, category: 'softdrink', emoji: '🍏', description: 'Minuman yogurt rasa apel', descriptionEn: 'Yogurt drink apple flavor', allergens: ['🥛'] },
+      { id: 66, name: 'Olatte Pear', nameEn: 'Olatte Pear', price: 25000, category: 'softdrink', emoji: '🍐', description: 'Minuman yogurt rasa pir', descriptionEn: 'Yogurt drink pear flavor', allergens: ['🥛'] },
+      { id: 67, name: 'Olatte Peach', nameEn: 'Olatte Peach', price: 25000, category: 'softdrink', emoji: '🍑', description: 'Minuman yogurt rasa persik', descriptionEn: 'Yogurt drink peach flavor', allergens: ['🥛'] },
+      { id: 68, name: 'Acaraki Golden Sparkling', nameEn: 'Acaraki Golden Sparkling', price: 22000, category: 'softdrink', emoji: '✨', description: 'Minuman sparkling premium', descriptionEn: 'Premium sparkling drink', allergens: [] },
+      { id: 69, name: 'Coca Cola Original Can', nameEn: 'Coca Cola Original Can', price: 15000, category: 'softdrink', emoji: '🥤', description: 'Coca Cola kaleng original', descriptionEn: 'Original Coca Cola can', allergens: [] },
+      { id: 70, name: 'Root Beer', nameEn: 'Root Beer', price: 15000, category: 'softdrink', emoji: '🍺', description: 'Minuman root beer', descriptionEn: 'Root beer drink', allergens: [] },
+      
+      // Adds On
+      { id: 71, name: 'Nasi Putih', nameEn: 'White Rice', price: 10000, category: 'addon', emoji: '🍚', description: 'Nasi putih tambahan', descriptionEn: 'Additional white rice', allergens: [] },
+      { id: 72, name: 'Ice Cube', nameEn: 'Ice Cube', price: 10000, category: 'addon', emoji: '🧊', description: 'Es batu tambahan', descriptionEn: 'Additional ice cube', allergens: [] },
+      { id: 73, name: 'Extra Shoot Espresso', nameEn: 'Extra Espresso Shot', price: 10000, category: 'addon', emoji: '☕', description: 'Tambahan shot espresso', descriptionEn: 'Additional espresso shot', allergens: [] },
+    ];
+
+    // Cart State
+    let cart = [];
+    let currentCategory = 'all';
+    let selectedLocation = '';
+    let roomNumber = '';
+    let tableNumber = '';
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (cfg) => {
+          config = { ...defaultConfig, ...cfg };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.card_color || defaultConfig.card_color,
+              set: (v) => { cfg.card_color = v; window.elementSdk.setConfig({ card_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (v) => { cfg.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || defaultConfig.font_size,
+            set: (v) => { cfg.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['restaurant_name', cfg.restaurant_name || defaultConfig.restaurant_name],
+          ['whatsapp_number', cfg.whatsapp_number || defaultConfig.whatsapp_number],
+          ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+        ])
+      });
+    }
+
+    function applyConfig() {
+      document.documentElement.style.setProperty('--bg-color', config.background_color);
+      document.documentElement.style.setProperty('--card-color', config.card_color);
+      document.documentElement.style.setProperty('--text-color', config.text_color);
+      document.documentElement.style.setProperty('--accent-color', config.accent_color);
+      document.documentElement.style.setProperty('--secondary-color', config.secondary_color);
+      document.documentElement.style.setProperty('--logo-bg-color', config.logo_background_color);
+      
+      const logoBg = document.getElementById('logo-bg');
+      if (logoBg) {
+        logoBg.style.background = `linear-gradient(to bottom right, ${config.logo_background_color}, ${config.logo_background_color}dd)`;
+      }
+      
+      document.getElementById('restaurant-name').textContent = config.restaurant_name;
+      document.getElementById('welcome-text').textContent = config.welcome_message;
+      
+      document.body.style.fontFamily = `${config.font_family}, Poppins, sans-serif`;
+      document.body.style.fontSize = `${config.font_size}px`;
+    }
+
+    // Render Menu Cards
+    function renderMenu(category = 'all') {
+      const container = document.getElementById('menu-container');
+      const filteredMenu = category === 'all' 
+        ? menuData 
+        : menuData.filter(item => item.category === category);
+      
+      container.innerHTML = filteredMenu.map(item => {
+        const displayName = detectedLanguage !== 'id' ? item.nameEn : item.name;
+        const displayDesc = detectedLanguage !== 'id' ? item.descriptionEn : item.description;
+        
+        return `
+        <div class="menu-card bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer" onclick="openItemModal(${item.id})">
+          <div class="p-4">
+            <div class="flex items-start justify-between mb-3">
+              <span class="text-4xl">${item.emoji}</span>
+              <span class="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">
+                ${getCategoryLabel(item.category)}
+              </span>
+            </div>
+            <h3 class="font-semibold text-gray-800 mb-1 line-clamp-1">${displayName}</h3>
+            <p class="text-gray-500 text-sm mb-3 line-clamp-2">${displayDesc}</p>
+            ${item.allergens && item.allergens.length > 0 ? `
+              <div class="flex flex-wrap gap-1 mb-3">
+                ${item.allergens.slice(0, 3).map(a => `<span class="allergen-tag">${a}</span>`).join('')}
+                ${item.allergens.length > 3 ? `<span class="allergen-tag">+${item.allergens.length - 3}</span>` : ''}
+              </div>
+            ` : ''}
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-orange-600 text-lg">Rp ${item.price.toLocaleString('id-ID')}</span>
+              <button class="p-2 bg-purple-500 hover:bg-purple-600 text-white rounded-full transition-all hover:scale-110 quick-add-btn" onclick="event.stopPropagation(); quickAdd(${item.id})">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function getCategoryLabel(category) {
+      const labels = {
+        heavy: 'Heavy Meal',
+        snack: 'Snack',
+        pastry: 'Pastry',
+        dessert: 'Dessert',
+        beverage: 'Beverage',
+        softdrink: 'Soft Drink',
+        addon: 'Add On'
+      };
+      return translate(labels[category] || category);
+    }
+
+    function filterCategory(category) {
+      currentCategory = category;
+      renderMenu(category);
+      
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+
+    // Item Modal Functions
+    function openItemModal(itemId) {
+      const item = menuData.find(i => i.id === itemId);
+      if (!item) return;
+      
+      const modal = document.getElementById('item-modal');
+      const content = document.getElementById('modal-content');
+      
+      const displayName = detectedLanguage !== 'id' ? item.nameEn : item.name;
+      const displayDesc = detectedLanguage !== 'id' ? item.descriptionEn : item.description;
+      
+      let optionsHTML = '';
+      
+      // Temperature option for beverages (WAJIB)
+      if (item.hasTemp) {
+        optionsHTML += `
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">🌡️ <span class="translate-all">Pilih Suhu</span> *</label>
+            <div class="grid grid-cols-2 gap-2" id="temp-group-${item.id}">
+              <label class="relative">
+                <input type="radio" name="temp-${item.id}" value="hot" class="peer sr-only temperature-select" data-item-id="${item.id}">
+                <div class="p-3 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center">
+                  <span>🔥 <span class="translate-all">Hot</span></span>
+                </div>
+              </label>
+              <label class="relative">
+                <input type="radio" name="temp-${item.id}" value="iced" class="peer sr-only temperature-select" data-item-id="${item.id}">
+                <div class="p-3 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center">
+                  <span>🧊 <span class="translate-all">Iced</span></span>
+                </div>
+              </label>
+            </div>
+          </div>
+        `;
+      }
+      
+      // Sugar level for coffee/tea (tidak untuk espresso murni)
+      if ((item.isCoffee || item.hasSugar) && !item.noSugar) {
+        optionsHTML += `
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">🍬 <span class="translate-all">Tingkat Gula</span></label>
+            <div class="grid grid-cols-4 gap-2">
+              <label class="relative">
+                <input type="radio" name="sugar-${item.id}" value="no_sugar" class="peer sr-only">
+                <div class="p-2 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center text-xs">
+                  <span><span class="translate-all">No Sugar</span></span>
+                </div>
+              </label>
+              <label class="relative">
+                <input type="radio" name="sugar-${item.id}" value="less" class="peer sr-only">
+                <div class="p-2 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center text-xs">
+                  <span><span class="translate-all">Less</span></span>
+                </div>
+              </label>
+              <label class="relative">
+                <input type="radio" name="sugar-${item.id}" value="normal" class="peer sr-only" checked>
+                <div class="p-2 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center text-xs">
+                  <span><span class="translate-all">Normal</span></span>
+                </div>
+              </label>
+              <label class="relative">
+                <input type="radio" name="sugar-${item.id}" value="extra" class="peer sr-only">
+                <div class="p-2 border-2 rounded-xl cursor-pointer transition-all peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center text-xs">
+                  <span><span class="translate-all">Extra</span></span>
+                </div>
+              </label>
+            </div>
+          </div>
+        `;
+      }
+      
+      // Extra espresso shot untuk kopi
+      if (item.isCoffee) {
+        optionsHTML += `
+          <div class="mb-4">
+            <label class="flex items-center justify-between p-3 border-2 rounded-xl cursor-pointer hover:border-orange-300 transition-all">
+              <div class="flex items-center gap-3">
+                <span>☕</span>
+                <div>
+                  <p class="font-medium"><span class="translate-all">Extra Shoot Espresso</span></p>
+                  <p class="text-xs text-gray-500"><span class="translate-all">Tambahan shot espresso</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-orange-600 font-medium">+Rp 10.000</span>
+                <input type="checkbox" id="extra-espresso-${item.id}" class="w-5 h-5 accent-orange-500">
+              </div>
+            </label>
+          </div>
+        `;
+      }
+      
+      // Extra rice untuk heavy meals
+      if (item.hasRiceOption) {
+        optionsHTML += `
+          <div class="mb-4">
+            <label class="flex items-center justify-between p-3 border-2 rounded-xl cursor-pointer hover:border-orange-300 transition-all">
+              <div class="flex items-center gap-3">
+                <span>🍚</span>
+                <div>
+                  <p class="font-medium"><span class="translate-all">Extra Nasi Putih</span></p>
+                  <p class="text-xs text-gray-500"><span class="translate-all">Tambahan nasi putih</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-orange-600 font-medium">+Rp 10.000</span>
+                <input type="checkbox" id="extra-rice-${item.id}" class="w-5 h-5 accent-orange-500">
+              </div>
+            </label>
+          </div>
+        `;
+      }
+      
+      content.innerHTML = `
+        <div class="relative">
+          <div class="bg-gradient-to-br from-orange-100 to-orange-50 p-8 text-center">
+            <span class="text-7xl">${item.emoji}</span>
+          </div>
+          <button onclick="closeItemModal()" class="absolute top-4 right-4 p-2 bg-white/80 hover:bg-white rounded-full shadow-lg transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        
+        <div class="p-6">
+          <div class="flex items-start justify-between mb-2">
+            <h2 class="font-display font-bold text-2xl text-gray-800">${displayName}</h2>
+            <span class="px-3 py-1 bg-orange-100 text-orange-600 text-sm font-medium rounded-full">
+              ${getCategoryLabel(item.category)}
+            </span>
+          </div>
+          
+          <p class="text-gray-600 mb-4">${displayDesc}</p>
+          
+          ${item.allergens && item.allergens.length > 0 ? `
+            <div class="mb-4 p-3 bg-yellow-50 rounded-xl border border-yellow-200">
+              <p class="text-sm font-medium text-yellow-800 mb-2">⚠️ <span class="translate-all">Informasi Alergen</span>:</p>
+              <div class="flex flex-wrap gap-2">
+                ${item.allergens.map(a => `<span class="allergen-tag">${a}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          
+          ${optionsHTML}
+          
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-2xl font-bold text-orange-600">Rp ${item.price.toLocaleString('id-ID')}</span>
+            <div class="flex items-center gap-3">
+              <button onclick="decreaseModalQty()" class="quantity-btn bg-gray-100 hover:bg-gray-200 text-gray-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                </svg>
+              </button>
+              <span id="modal-qty" class="text-xl font-bold w-8 text-center">1</span>
+              <button onclick="increaseModalQty()" class="quantity-btn bg-purple-500 hover:bg-purple-600 text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <button onclick="addToCartFromModal(${item.id})" class="w-full py-4 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m0 0h8m-8 0a1.5 1.5 0 103 0m5 0a1.5 1.5 0 103 0"/>
+            </svg>
+            <span class="translate-all">Tambah ke Keranjang</span>
+          </button>
+        </div>
+      `;
+      
+      modal.classList.add('visible');
+      document.body.classList.add('modal-open');
+      
+      // Apply translations di modal
+      setTimeout(() => applyTranslations(), 0);
+    }
+
+    let modalQty = 1;
+
+    function increaseModalQty() {
+      modalQty++;
+      document.getElementById('modal-qty').textContent = modalQty;
+    }
+
+    function decreaseModalQty() {
+      if (modalQty > 1) {
+        modalQty--;
+        document.getElementById('modal-qty').textContent = modalQty;
+      }
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('visible');
+      document.body.classList.remove('modal-open');
+      modalQty = 1;
+    }
+
+    // Cart Functions
+    function quickAdd(itemId) {
+      const item = menuData.find(i => i.id === itemId);
+      if (!item) return;
+      
+      // Jika item punya opsi wajib, buka modal
+      if (item.hasTemp || item.isCoffee || item.hasRiceOption) {
+        openItemModal(itemId);
+        return;
+      }
+      
+      addToCart({
+        ...item,
+        quantity: 1,
+        options: {},
+        cartId: Date.now()
+      });
+    }
+
+    function addToCartFromModal(itemId) {
+      const item = menuData.find(i => i.id === itemId);
+      if (!item) return;
+      
+      const options = {};
+      let extraPrice = 0;
+      let isValid = true;
+      
+      // Validasi temperature (wajib)
+      if (item.hasTemp) {
+        const tempInput = document.querySelector(`input[name="temp-${itemId}"]:checked`);
+        if (tempInput) {
+          options.temperature = translate(tempInput.value === 'hot' ? 'Hot' : 'Iced');
+        } else {
+          isValid = false;
+          document.getElementById(`temp-group-${itemId}`).classList.add('option-required');
+        }
+      }
+      
+      // Get sugar level
+      if ((item.isCoffee || item.hasSugar) && !item.noSugar) {
+        const sugarInput = document.querySelector(`input[name="sugar-${itemId}"]:checked`);
+        if (sugarInput) {
+          const sugarLabels = {
+            'no_sugar': 'No Sugar',
+            'less': 'Less',
+            'normal': 'Normal',
+            'extra': 'Extra'
+          };
+          options.sugar = translate(sugarLabels[sugarInput.value]);
+        }
+      }
+      
+      // Get extra espresso
+      if (item.isCoffee) {
+        const extraEspresso = document.getElementById(`extra-espresso-${itemId}`);
+        if (extraEspresso && extraEspresso.checked) {
+          options.extraEspresso = true;
+          extraPrice += 10000;
+        }
+      }
+      
+      // Get extra rice
+      if (item.hasRiceOption) {
+        const extraRice = document.getElementById(`extra-rice-${itemId}`);
+        if (extraRice && extraRice.checked) {
+          options.extraRice = true;
+          extraPrice += 10000;
+        }
+      }
+      
+      if (!isValid) {
+        showToast(translate('Pilih opsi yang diperlukan'));
+        return;
+      }
+      
+      addToCart({
+        ...item,
+        quantity: modalQty,
+        options,
+        extraPrice,
+        cartId: Date.now()
+      });
+      
+      closeItemModal();
+    }
+
+    function addToCart(cartItem) {
+      cart.push(cartItem);
+      updateCartUI();
+      const itemName = detectedLanguage !== 'id' ? cartItem.nameEn : cartItem.name;
+      showToast(`${itemName} ${translate('ditambahkan ke keranjang')}`);
+    }
+
+    function removeFromCart(cartId) {
+      cart = cart.filter(item => item.cartId !== cartId);
+      updateCartUI();
+      renderCartItems();
+    }
+
+    function updateCartItemQty(cartId, delta) {
+      const item = cart.find(i => i.cartId === cartId);
+      if (item) {
+        item.quantity += delta;
+        if (item.quantity <= 0) {
+          removeFromCart(cartId);
+        } else {
+          updateCartUI();
+          renderCartItems();
+        }
+      }
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const cartBadge = document.getElementById('cart-count');
+      
+      if (totalItems > 0) {
+        cartBadge.textContent = totalItems;
+        cartBadge.classList.remove('hidden');
+        cartBadge.classList.add('cart-badge');
+      } else {
+        cartBadge.classList.add('hidden');
+        cartBadge.classList.remove('cart-badge');
+      }
+      
+      updateCartTotal();
+    }
+
+    function updateCartTotal() {
+      const total = cart.reduce((sum, item) => {
+        const itemTotal = (item.price + (item.extraPrice || 0)) * item.quantity;
+        return sum + itemTotal;
+      }, 0);
+      
+      document.getElementById('cart-total').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    function openCart() {
+      renderCartItems();
+      document.getElementById('cart-modal').classList.add('visible');
+      document.body.classList.add('modal-open');
+      applyTranslations();
+    }
+
+    function closeCart() {
+      document.getElementById('cart-modal').classList.remove('visible');
+      document.body.classList.remove('modal-open');
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById('cart-items');
+      
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <span class="text-6xl mb-4 block">🛒</span>
+            <p class="text-gray-500"><span class="translate-all">Keranjang masih kosong</span></p>
+            <p class="text-sm text-gray-400 mt-1"><span class="translate-all">Pilih menu favorit Anda</span></p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = cart.map(item => {
+        const optionsList = [];
+        if (item.options.temperature) optionsList.push(item.options.temperature);
+        if (item.options.sugar) optionsList.push(`${translate('Gula')}: ${item.options.sugar}`);
+        if (item.options.extraEspresso) optionsList.push(`+ ${translate('Extra Shoot Espresso')}`);
+        if (item.options.extraRice) optionsList.push(`+ ${translate('Extra Nasi Putih')}`);
+        
+        const itemTotal = (item.price + (item.extraPrice || 0)) * item.quantity;
+        const displayName = detectedLanguage !== 'id' ? item.nameEn : item.name;
+        
+        return `
+          <div class="flex gap-3 p-3 bg-gray-50 rounded-xl mb-3">
+            <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+              ${item.emoji}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-medium text-gray-800 truncate">${displayName}</h4>
+              ${optionsList.length > 0 ? `
+                <p class="text-xs text-gray-500 truncate">${optionsList.join(' • ')}</p>
+              ` : ''}
+              <p class="text-orange-600 font-medium text-sm">Rp ${itemTotal.toLocaleString('id-ID')}</p>
+            </div>
+            <div class="flex flex-col items-end justify-between flex-shrink-0">
+              <button onclick="removeFromCart(${item.cartId})" class="p-1 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+              <div class="flex items-center gap-2">
+                <button onclick="updateCartItemQty(${item.cartId}, -1)" class="w-6 h-6 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center text-sm flex-shrink-0">−</button>
+                <span class="w-6 text-center font-medium flex-shrink-0">${item.quantity}</span>
+                <button onclick="updateCartItemQty(${item.cartId}, 1)" class="w-6 h-6 bg-orange-500 hover:bg-orange-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      updateCheckoutButton();
+    }
+
+    function updateLocation(value) {
+      selectedLocation = value;
+      
+      const roomContainer = document.getElementById('room-number-container');
+      const tableContainer = document.getElementById('table-number-container');
+      
+      if (value === 'room_service') {
+        roomContainer.classList.remove('hidden');
+        tableContainer.classList.add('hidden');
+        roomNumber = '';
+        tableNumber = '';
+      } else if (value === 'fox_deli') {
+        tableContainer.classList.remove('hidden');
+        roomContainer.classList.add('hidden');
+        roomNumber = '';
+        tableNumber = '';
+      }
+      
+      updateCheckoutButton();
+    }
+
+    function updateRoomNumber(value) {
+      roomNumber = value;
+      updateCheckoutButton();
+    }
+
+    function updateTableNumber(value) {
+      tableNumber = value;
+      updateCheckoutButton();
+    }
+
+    function updateCheckoutButton() {
+      const btn = document.getElementById('checkout-btn');
+      const isValid = cart.length > 0 && selectedLocation && 
+        ((selectedLocation === 'room_service' && roomNumber.trim()) || 
+         (selectedLocation === 'fox_deli' && tableNumber.trim()));
+      
+      btn.disabled = !isValid;
+    }
+
+    function checkout() {
+      if (cart.length === 0) return;
+      
+      const locationLabel = selectedLocation === 'room_service' 
+        ? translate('Room Service')
+        : translate('Meja Fox Deli');
+      
+      const locationNumber = selectedLocation === 'room_service' ? roomNumber : tableNumber;
+      const locationText = `${locationLabel} - ${locationNumber}`;
+      
+      let message = `🦊 *${config.restaurant_name}*\n\n`;
+      message += `📍 *${translate('Lokasi')}:* ${locationText}\n`;
+      message += `⏰ *${translate('Waktu')}:* ${new Date().toLocaleString('id-ID')}\n\n`;
+      message += `📝 *${translate('Detail Pesanan')}:*\n`;
+      message += `─────────────────\n`;
+      
+      cart.forEach((item, index) => {
+        const itemTotal = (item.price + (item.extraPrice || 0)) * item.quantity;
+        const displayName = detectedLanguage !== 'id' ? item.nameEn : item.name;
+        message += `${index + 1}. *${displayName}*\n`;
+        message += `   ${item.quantity}x @ Rp ${(item.price + (item.extraPrice || 0)).toLocaleString('id-ID')}\n`;
+        
+        const options = [];
+        if (item.options.temperature) options.push(item.options.temperature);
+        if (item.options.sugar) options.push(`${translate('Gula')}: ${item.options.sugar}`);
+        if (item.options.extraEspresso) options.push(`+ ${translate('Extra Shoot Espresso')} (+Rp 10.000)`);
+        if (item.options.extraRice) options.push(`+ ${translate('Extra Nasi Putih')} (+Rp 10.000)`);
+        
+        if (options.length > 0) {
+          message += `   _${options.join(', ')}_\n`;
+        }
+        message += `   ${translate('Subtotal')}: Rp ${itemTotal.toLocaleString('id-ID')}\n\n`;
+      });
+      
+      const total = cart.reduce((sum, item) => {
+        return sum + (item.price + (item.extraPrice || 0)) * item.quantity;
+      }, 0);
+      
+      message += `─────────────────\n`;
+      message += `💰 *${translate('TOTAL')}: Rp ${total.toLocaleString('id-ID')}*\n\n`;
+      message += `${translate('Terima kasih telah memesan di FOX DELI!')} 🙏`;
+      
+      const waNumber = config.whatsapp_number || defaultConfig.whatsapp_number;
+      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+      
+      window.open(waUrl, '_blank');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      detectLanguage();
+      applyConfig();
+      applyTranslations();
+      renderMenu();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ed3ee3a1015281e',t:'MTc3NjM1MDI3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
